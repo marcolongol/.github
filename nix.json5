@@ -43,9 +43,14 @@
             matchDepNames: ['nixos-release'],
             groupName: 'NixOS release',
             automerge: false,
-            prBodyNotes: [
-                'This changes the NixOS release in `flake.nix` only. Run `nix flake update nixpkgs` on this branch to update `flake.lock`, and fix what breaks, before merging.',
-            ],
+            // Re-lock nixpkgs on the new release in the same PR. The repo's
+            // Renovate workflow has to allow this command (allowedCommands)
+            // and install Nix on the runner.
+            postUpgradeTasks: {
+                commands: ['nix flake update nixpkgs'],
+                fileFilters: ['**/flake.lock'],
+                executionMode: 'branch',
+            },
         },
     ],
 }
