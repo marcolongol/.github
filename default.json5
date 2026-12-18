@@ -25,4 +25,7 @@
     // someone edited them and stops rebasing, updating or closing them.
     gitIgnoredAuthors: ['166586793+marcolongol-bot[bot]@users.noreply.github.com'],
     timezone: 'America/New_York',
+    // When a PR merges on its own, rebase it onto main instead of a merge or
+    // squash commit, the same way PRs are merged by hand
+    automergeStrategy: 'rebase',
 }
