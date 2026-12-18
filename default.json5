@@ -1,5 +1,6 @@
 {
     $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+    description: 'Shared base for every repo: dashboard, semantic commits, labels, pinned actions, no automerge',
     extends: [
         'config:recommended',
         ':enableRenovate',
@@ -7,16 +8,17 @@
         ':enableVulnerabilityAlerts',
         'mergeConfidence:all-badges',
         ':dependencyDashboard',
-        ':automergeDigest',
         ':gitSignOff',
+        // Pin GitHub Actions to commit SHAs (the tag stays as a comment)
+        'helpers:pinGitHubActionDigests',
+        // Wait 3 days before proposing a new npm release, so a compromised
+        // release has a chance to be pulled first
+        'security:minimumReleaseAgeNpm',
         'github>marcolongol/renovate-config:semantic-commits.json5',
         'github>marcolongol/renovate-config:labels.json5',
     ],
-    platform: 'github',
+    // Nothing here merges on its own: repos opt in with automerge-minor.json5
     dependencyDashboardTitle: 'Renovate Dashboard',
     suppressNotifications: ['prIgnoreNotification'],
-    onboarding: false,
-    requireConfig: 'optional',
-    rebaseWhen: 'conflicted',
-    timezone: 'America/Los_Angeles',
+    timezone: 'America/New_York',
 }
