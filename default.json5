@@ -18,7 +18,9 @@
         'github>marcolongol/renovate-config:labels.json5',
     ],
     // Nothing here merges on its own: repos opt in with automerge-minor.json5
-    dependencyDashboardTitle: 'Renovate Dashboard',
+    dependencyDashboard: {
+        title: 'Renovate Dashboard',
+    },
     suppressNotifications: ['prIgnoreNotification'],
     // The GitHub App used to be called marcolongol-bot. Older Renovate branches
     // still carry commits from that name, so without this Renovate thinks
