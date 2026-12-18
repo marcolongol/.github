@@ -1,9 +1,15 @@
 {
     $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+    description: 'Merge minor, patch, pin and digest updates on their own once CI passes; majors stay manual',
     packageRules: [
         {
             matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
             automerge: true,
+            // GitHub merges the PR as soon as the checks required by the
+            // repo's ruleset pass. The repo needs "Allow auto-merge" turned on
+            // and at least one required check, or the PR would merge untested.
+            automergeType: 'pr',
+            platformAutomerge: true,
         },
     ],
 }
