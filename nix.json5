@@ -1,6 +1,6 @@
 {
     $schema: 'https://docs.renovatebot.com/renovate-schema.json',
-    description: 'Nix flakes: track flake inputs and refresh flake.lock once a week',
+    description: 'Nix flakes: track flake inputs, refresh flake.lock once a week and propose new NixOS releases',
     // The nix manager is off by default in Renovate
     nix: {
         enabled: true,
@@ -9,4 +9,43 @@
     lockFileMaintenance: {
         enabled: true,
     },
+    // The nix manager finds a new NixOS release (nixos-26.05 -> nixos-26.11)
+    // but can't rewrite it in flake.nix and fails with "update failure".
+    // This manager rewrites the branch name in every flake.nix instead.
+    customManagers: [
+        {
+            customType: 'regex',
+            description: 'NixOS release branch of nixpkgs in flake.nix',
+            managerFilePatterns: ['/(^|/)flake\\.nix$/'],
+            matchStrings: [
+                'github:[Nn]ix[Oo][Ss]/nixpkgs/(?<currentValue>nixos-\\d+\\.\\d+)',
+                'github:[Nn]ix[Oo][Ss]/nixpkgs\\?ref=(?<currentValue>nixos-\\d+\\.\\d+)',
+            ],
+            depNameTemplate: 'nixos-release',
+            packageNameTemplate: 'https://github.com/NixOS/nixpkgs',
+            datasourceTemplate: 'git-refs',
+            versioningTemplate: 'nixpkgs',
+        },
+    ],
+    packageRules: [
+        {
+            // Leave release bumps to the manager above; the nix manager keeps
+            // following nixos-unstable and anything else it can update
+            matchManagers: ['nix'],
+            matchDepNames: ['nixpkgs'],
+            matchCurrentValue: '/^nixos-\\d+\\.\\d+$/',
+            matchUpdateTypes: ['major', 'minor'],
+            enabled: false,
+        },
+        {
+            // A new NixOS release is a deliberate change: one PR, never merged
+            // on its own
+            matchDepNames: ['nixos-release'],
+            groupName: 'NixOS release',
+            automerge: false,
+            prBodyNotes: [
+                'This changes the NixOS release in `flake.nix` only. Run `nix flake update nixpkgs` on this branch to update `flake.lock`, and fix what breaks, before merging.',
+            ],
+        },
+    ],
 }
