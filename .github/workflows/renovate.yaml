@@ -1,0 +1,140 @@
+---
+# Shared Renovate run for marcolongol's repos. Each repo keeps a short
+# workflow with its own triggers and calls this one:
+#
+#   jobs:
+#     renovate:
+#       uses: marcolongol/renovate-config/.github/workflows/renovate.yaml@main
+#       with:
+#         nix: true            # repos with flakes
+#       secrets: inherit       # OP_CONNECT_HOST and OP_CONNECT_TOKEN
+name: Renovate (shared)
+
+on:
+  workflow_call:
+    inputs:
+      dry-run:
+        description: Log what would change and push nothing
+        type: boolean
+        default: false
+      log-level:
+        type: string
+        default: info
+      version:
+        description: Renovate version; empty uses the one pinned below
+        type: string
+        default: ''
+      nix:
+        description: >-
+          Run Renovate on the runner with Nix installed, so the nix manager can
+          update flake.lock and the NixOS release PR can re-lock nixpkgs
+        type: boolean
+        default: false
+      global-config:
+        description: >-
+          Path to a global config file in the calling repo (for global-only
+          options such as allowedCommands); empty for none
+        type: string
+        default: ''
+    secrets:
+      OP_CONNECT_HOST:
+        required: true
+      OP_CONNECT_TOKEN:
+        required: true
+
+permissions: {}
+
+env:
+  # Renovate's major version for every repo: minor and patch releases come in
+  # on their own; a new major is a one-line change here
+  RENOVATE_VERSION: '45'
+
+jobs:
+  renovate:
+    name: Renovate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      # Secrets are step outputs instead of exported env, so later steps
+      # (including Renovate) never see the App private key or the Connect token
+      - name: Load secrets
+        id: op
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5
+        with:
+          export-env: false
+          # 1Password CLI has no Renovate datasource; bump manually
+          version: '2.42.0'
+        env:
+          OP_CONNECT_HOST: ${{ secrets.OP_CONNECT_HOST }}
+          OP_CONNECT_TOKEN: ${{ secrets.OP_CONNECT_TOKEN }}
+          BOT_APP_ID: op://homelab/GITHUB/GITHUB_APP_ID
+          BOT_APP_PRIVATE_KEY: op://homelab/GITHUB/GITHUB_APP_PRIVATE_KEY
+
+      # Only the permissions Renovate documents for GitHub Apps, scoped to the
+      # calling repository, whatever the App itself is granted
+      - name: Generate token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ steps.op.outputs.BOT_APP_ID }}
+          private-key: ${{ steps.op.outputs.BOT_APP_PRIVATE_KEY }}
+          permission-administration: read
+          permission-checks: write
+          permission-contents: write
+          permission-issues: write
+          permission-metadata: read
+          permission-pull-requests: write
+          permission-statuses: write
+          permission-vulnerability-alerts: read
+          permission-workflows: write
+
+      # Only needed for the global config file; Renovate clones on its own
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        if: inputs.nix
+        uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086 # v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            access-tokens = github.com=${{ steps.app-token.outputs.token }}
+
+      # Nix repos: Renovate runs on the runner, where Nix is installed
+      - name: Renovate (with Nix)
+        if: inputs.nix
+        run: |
+          # Renovate reads RENOVATE_CONFIG_FILE only when a file is given
+          if [ -n "$GLOBAL_CONFIG" ]; then export RENOVATE_CONFIG_FILE="$GLOBAL_CONFIG"; fi
+          npx --yes "renovate@${INPUT_VERSION:-$RENOVATE_VERSION}"
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          GLOBAL_CONFIG: ${{ inputs.global-config }}
+          LOG_LEVEL: ${{ inputs.log-level }}
+          RENOVATE_TOKEN: ${{ steps.app-token.outputs.token }}
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_DRY_RUN: ${{ inputs.dry-run && 'full' || '' }}
+          RENOVATE_INTERNAL_CHECKS_FILTER: strict
+          RENOVATE_PLATFORM_COMMIT: enabled
+          # The NixOS release PR re-locks nixpkgs (postUpgradeTasks in nix.json5)
+          RENOVATE_ALLOWED_COMMANDS: '["^nix flake update nixpkgs$"]'
+
+      # Everything else: Renovate's container, which installs the tools each
+      # manager needs
+      - name: Renovate
+        if: ${{ !inputs.nix }}
+        uses: renovatebot/github-action@0f8f1d776438c9c3eac685549bef128e74fc332d # v48.0.2
+        with:
+          renovate-version: ${{ inputs.version || env.RENOVATE_VERSION }}
+          configurationFile: ${{ inputs.global-config }}
+          token: ${{ steps.app-token.outputs.token }}
+        env:
+          LOG_LEVEL: ${{ inputs.log-level }}
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_DRY_RUN: ${{ inputs.dry-run && 'full' || '' }}
+          RENOVATE_INTERNAL_CHECKS_FILTER: strict
+          RENOVATE_PLATFORM_COMMIT: enabled
