@@ -10,8 +10,9 @@
         enabled: true,
     },
     // The nix manager finds a new NixOS release (nixos-26.05 -> nixos-26.11)
-    // but can't rewrite it in flake.nix and fails with "update failure".
-    // This manager rewrites the branch name in every flake.nix instead.
+    // but can't rewrite it in flake.nix and fails with "update failure". It
+    // doesn't see the release branches of Home Manager and nix-darwin at all.
+    // These managers rewrite the branch names in every flake.nix instead.
     customManagers: [
         {
             customType: 'regex',
@@ -26,10 +27,37 @@
             datasourceTemplate: 'git-refs',
             versioningTemplate: 'nixpkgs',
         },
+        {
+            customType: 'regex',
+            description: 'Home Manager release branch in flake.nix',
+            managerFilePatterns: ['/(^|/)flake\\.nix$/'],
+            matchStrings: [
+                'github:nix-community/home-manager/(?<currentValue>release-\\d+\\.\\d+)',
+                'github:nix-community/home-manager\\?ref=(?<currentValue>release-\\d+\\.\\d+)',
+            ],
+            depNameTemplate: 'home-manager-release',
+            packageNameTemplate: 'https://github.com/nix-community/home-manager',
+            datasourceTemplate: 'git-refs',
+            // The nixpkgs versioning understands release-YY.MM too
+            versioningTemplate: 'nixpkgs',
+        },
+        {
+            customType: 'regex',
+            description: 'nix-darwin release branch in flake.nix',
+            managerFilePatterns: ['/(^|/)flake\\.nix$/'],
+            matchStrings: [
+                'github:(?:LnL7|nix-darwin)/nix-darwin/(?<currentValue>nix-darwin-\\d+\\.\\d+)',
+                'github:(?:LnL7|nix-darwin)/nix-darwin\\?ref=(?<currentValue>nix-darwin-\\d+\\.\\d+)',
+            ],
+            depNameTemplate: 'nix-darwin-release',
+            packageNameTemplate: 'https://github.com/nix-darwin/nix-darwin',
+            datasourceTemplate: 'git-refs',
+            versioningTemplate: 'regex:^nix-darwin-(?<major>\\d+)\\.(?<minor>\\d+)$',
+        },
     ],
     packageRules: [
         {
-            // Leave release bumps to the manager above; the nix manager keeps
+            // Leave release bumps to the managers above; the nix manager keeps
             // following nixos-unstable and anything else it can update
             matchManagers: ['nix'],
             matchDepNames: ['nixpkgs'],
@@ -38,18 +66,29 @@
             enabled: false,
         },
         {
-            // A new NixOS release is a deliberate change: one PR, never merged
-            // on its own
-            matchDepNames: ['nixos-release'],
+            // A new NixOS release is a deliberate change. nixpkgs, Home Manager
+            // and nix-darwin break when they sit on different releases, so
+            // they move together in one PR that never merges on its own.
+            matchDepNames: ['nixos-release', 'home-manager-release', 'nix-darwin-release'],
             groupName: 'NixOS release',
             automerge: false,
-            // Re-lock nixpkgs on the new release in the same PR. The repo's
-            // Renovate workflow has to allow this command (allowedCommands)
-            // and install Nix on the runner.
+            // Re-lock each changed flake in the same PR. `nix flake lock` only
+            // re-locks the inputs whose URL changed in that flake.nix. The
+            // repo's Renovate workflow has to allow this command
+            // (allowedCommands) and install Nix on the runner.
             postUpgradeTasks: {
-                commands: ['nix flake update nixpkgs'],
+                commands: ['nix flake lock'],
+                workingDirTemplate: '{{{packageFileDir}}}',
                 fileFilters: ['**/flake.lock'],
-                executionMode: 'branch',
+                executionMode: 'update',
+            },
+        },
+        {
+            // Flake templates ship without a flake.lock: don't create one
+            matchDepNames: ['nixos-release', 'home-manager-release', 'nix-darwin-release'],
+            matchFileNames: ['**/templates/**'],
+            postUpgradeTasks: {
+                commands: [],
             },
         },
     ],
