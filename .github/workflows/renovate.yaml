@@ -120,8 +120,8 @@ jobs:
           RENOVATE_DRY_RUN: ${{ inputs.dry-run && 'full' || '' }}
           RENOVATE_INTERNAL_CHECKS_FILTER: strict
           RENOVATE_PLATFORM_COMMIT: enabled
-          # The NixOS release PR re-locks nixpkgs (postUpgradeTasks in nix.json5)
-          RENOVATE_ALLOWED_COMMANDS: '["^nix flake update nixpkgs$"]'
+          # The NixOS release PR re-locks each changed flake (postUpgradeTasks in nix.json5)
+          RENOVATE_ALLOWED_COMMANDS: '["^nix flake lock$"]'
 
       # Everything else: Renovate's container, which installs the tools each
       # manager needs
