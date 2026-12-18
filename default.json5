@@ -20,5 +20,9 @@
     // Nothing here merges on its own: repos opt in with automerge-minor.json5
     dependencyDashboardTitle: 'Renovate Dashboard',
     suppressNotifications: ['prIgnoreNotification'],
+    // The GitHub App used to be called marcolongol-bot. Older Renovate branches
+    // still carry commits from that name, so without this Renovate thinks
+    // someone edited them and stops rebasing, updating or closing them.
+    gitIgnoredAuthors: ['166586793+marcolongol-bot[bot]@users.noreply.github.com'],
     timezone: 'America/New_York',
 }
