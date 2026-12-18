@@ -1,0 +1,12 @@
+{
+    $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+    description: 'Nix flakes: track flake inputs and refresh flake.lock once a week',
+    // The nix manager is off by default in Renovate
+    nix: {
+        enabled: true,
+    },
+    // One weekly PR refreshes every input in flake.lock
+    lockFileMaintenance: {
+        enabled: true,
+    },
+}
