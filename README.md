@@ -73,7 +73,9 @@ jobs:
 
 `rulesets/main.json` is the ruleset for the default branch of every public repo: changes go through a PR merged by rebase, history stays linear, `main` can't be deleted or force-pushed, and the CI job named `Check` must pass. Only admins can bypass it, so Renovate's automerge always waits for `Check`.
 
-Personal accounts have no account-wide rulesets, so `rulesets/apply.sh` writes the file to each repo, replacing the branch ruleset that is there:
+`rulesets/release.json` protects `release-*` branches in the repos that keep one per release (`release_repos` in `rulesets/apply.sh`, today only omninix): they can't be deleted or force-pushed. Pushes that only move them forward still work, so a workflow can fast-forward them, and fixes can reach them by PR.
+
+Personal accounts have no account-wide rulesets, so `rulesets/apply.sh` writes each file to each repo, updating the ruleset of the same name that is there:
 
 ```sh
 rulesets/apply.sh               # the five public repos
