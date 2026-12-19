@@ -16,6 +16,7 @@
         'security:minimumReleaseAgeNpm',
         'github>marcolongol/.github:semantic-commits.json5',
         'github>marcolongol/.github:labels.json5',
+        'github>marcolongol/.github:source-urls.json5',
     ],
     // Nothing here merges on its own: repos opt in with automerge-minor.json5
     dependencyDashboard: {

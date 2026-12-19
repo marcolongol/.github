@@ -11,6 +11,7 @@ Renovate presets and reusable GitHub Actions workflows that my repos share.
 | `nix.json5`              | Enables the `nix` manager and a weekly `flake.lock` refresh. Bumps nixpkgs, Home Manager and nix-darwin to a new NixOS release together in one PR (the shared workflow allows `nix flake lock` when called with `nix: true`). |
 | `semantic-commits.json5` | Conventional commit messages and scopes (pulled in by `default.json5`).                                        |
 | `labels.json5`           | `renovatebot` label plus `type/*` and `renovate/*` labels (pulled in by `default.json5`).                      |
+| `source-urls.json5`      | Source repos for images and charts that publish none, so their PRs get release notes (pulled in by `default.json5`). |
 
 ## Usage
 

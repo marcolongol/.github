@@ -1,0 +1,30 @@
+{
+    $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+    description: 'Point Renovate at the GitHub repo of images and charts that publish no source link, so their PRs get release notes',
+    // Renovate fills a PR's release notes from the GitHub releases or tags of
+    // the package's source repo. Some images and charts don't say where their
+    // source is, or point at a packaging repo whose tags don't match the
+    // version. These rules name the repo whose v<version> tags match.
+    // A rule only matches its own packages, so repos without them are not
+    // affected.
+    packageRules: [
+        {
+            matchDepNames: ['ghcr.io/actualbudget/actual-server'],
+            sourceUrl: 'https://github.com/actualbudget/actual',
+        },
+        {
+            // linuxserver tags are <version>-ls<build>; notes come from upstream
+            matchDepNames: ['lscr.io/linuxserver/orcaslicer'],
+            sourceUrl: 'https://github.com/SoftFever/OrcaSlicer',
+        },
+        {
+            matchDepNames: ['csi-driver-nfs'],
+            matchDatasources: ['helm'],
+            sourceUrl: 'https://github.com/kubernetes-csi/csi-driver-nfs',
+        },
+        {
+            matchDepNames: ['spegel', 'ghcr.io/spegel-org/helm-charts/spegel'],
+            sourceUrl: 'https://github.com/spegel-org/spegel',
+        },
+    ],
+}
