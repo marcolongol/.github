@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Applies rulesets/main.json to the default branch of each public repo.
+# Applies rulesets/main.json to the default branch of each public repo, and
+# turns on "Automatically delete head branches" there.
 # GitHub has no account-wide rulesets for personal accounts, so this keeps
 # one file as the source and writes it to every repo.
 #
@@ -30,4 +31,7 @@ for repo in "${repos[@]}"; do
     gh api -X POST "repos/$owner/$repo/rulesets" --input "$ruleset" \
       --jq "\"$repo: created ruleset \(.id) (\(.name))\""
   fi
+  # Delete a PR's branch once it merges, so merged work doesn't pile up
+  gh api -X PATCH "repos/$owner/$repo" -F delete_branch_on_merge=true \
+    --jq "\"$repo: delete branch on merge = \(.delete_branch_on_merge)\""
 done

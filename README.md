@@ -77,4 +77,4 @@ rulesets/apply.sh               # the five public repos
 rulesets/apply.sh nixievim      # one repo
 ```
 
-Each repo needs a CI job named `Check` before the ruleset goes on, or every PR there is blocked.
+Each repo needs a CI job named `Check` before the ruleset goes on, or every PR there is blocked. The script also turns on "Automatically delete head branches" in each repo, so merged PR branches go away.
