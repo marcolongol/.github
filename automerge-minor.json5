@@ -21,6 +21,9 @@
             matchManagers: ['github-actions'],
             matchDepNames: ['marcolongol/.github', 'marcolongol/renovate-config'],
             automerge: false,
+            // The 3-day wait above is for other people's releases. Our own
+            // shared config is proposed right away (it still waits for review)
+            minimumReleaseAge: null,
         },
     ],
 }

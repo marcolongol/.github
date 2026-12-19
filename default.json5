@@ -30,4 +30,15 @@
     // When a PR merges on its own, rebase it onto main instead of a merge or
     // squash commit, the same way PRs are merged by hand
     automergeStrategy: 'rebase',
+    packageRules: [
+        {
+            // Our own shared config is never held back by a release-age wait.
+            // A repo's own packageRules come after this one, so a repo that
+            // sets minimumReleaseAge for github-actions has to leave these
+            // two names out of its rule.
+            description: 'Shared marcolongol/.github config: no release-age wait',
+            matchDepNames: ['marcolongol/.github', 'marcolongol/renovate-config'],
+            minimumReleaseAge: null,
+        },
+    ],
 }
