@@ -65,3 +65,16 @@ jobs:
       OP_CONNECT_HOST: ${{ secrets.OP_CONNECT_HOST }}
       OP_CONNECT_TOKEN: ${{ secrets.OP_CONNECT_TOKEN }}
 ```
+
+## Branch ruleset
+
+`rulesets/main.json` is the ruleset for the default branch of every public repo: changes go through a PR merged by rebase, history stays linear, `main` can't be deleted or force-pushed, and the CI job named `Check` must pass. Admins and the Renovate GitHub App can bypass it.
+
+Personal accounts have no account-wide rulesets, so `rulesets/apply.sh` writes the file to each repo, replacing the branch ruleset that is there:
+
+```sh
+rulesets/apply.sh               # the five public repos
+rulesets/apply.sh nixievim      # one repo
+```
+
+Each repo needs a CI job named `Check` before the ruleset goes on, or every PR there is blocked.
