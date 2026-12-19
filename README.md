@@ -1,6 +1,6 @@
-# My renovate configuration
+# Shared settings for my repos
 
-This is my personal [Renovate](https://renovatebot.com/) configuration. It is used to keep dependencies up-to-date in my personal projects.
+Renovate presets and reusable GitHub Actions workflows that my repos share.
 
 ## Presets
 
@@ -19,13 +19,49 @@ Add a Renovate config file (for example `.github/renovate.json5`) that extends t
 ```json5
 {
   extends: [
-    "github>marcolongol/renovate-config:default.json5",
+    "github>marcolongol/.github:default.json5",
     // Only in repos where a merge to main is safe to happen unattended
-    "github>marcolongol/renovate-config:automerge-minor.json5",
+    "github>marcolongol/.github:automerge-minor.json5",
     // Only in repos with a flake.nix
-    "github>marcolongol/renovate-config:nix.json5",
+    "github>marcolongol/.github:nix.json5",
   ],
 }
 ```
 
 Repo-specific rules go after the `extends` list and override the presets.
+
+## Shared workflows
+
+Each repo keeps a short workflow with its own triggers and calls one of these, pinned to a commit (`@<commit> # main`). Renovate opens a PR when `main` moves, and that PR never merges on its own, because both workflows get the 1Password Connect secrets.
+
+| Workflow                           | What it does                                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `.github/workflows/renovate.yaml`  | Runs Renovate as the GitHub App. `nix: true` installs Nix and allows `nix flake lock`.            |
+| `.github/workflows/claude.yaml`    | Claude reviews each PR once, and answers PR comments that say `@claude` from the owner, members or collaborators. It can comment, never push. |
+
+```yaml
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+
+permissions: {}
+
+jobs:
+  claude:
+    uses: marcolongol/.github/.github/workflows/claude.yaml@<commit> # main
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    with:
+      repo-context: What the repo is and what a review should watch for.
+    secrets:
+      OP_CONNECT_HOST: ${{ secrets.OP_CONNECT_HOST }}
+      OP_CONNECT_TOKEN: ${{ secrets.OP_CONNECT_TOKEN }}
+```
