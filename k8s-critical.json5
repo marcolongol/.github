@@ -1,0 +1,75 @@
+{
+    $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+    description: 'Kubernetes clusters: infra that can take the cluster down never merges on its own, and 0.x charts merge on their own only for patches',
+    // Use after automerge-minor.json5 in a repo whose main is applied to a live
+    // cluster (Flux, Argo). Matching is by name, so it covers the chart, the
+    // images and the CLIs of each component. Majors are manual anyway.
+    packageRules: [
+        {
+            description: 'Network: CNI, DNS, gateways, certificates and tunnels',
+            matchPackageNames: [
+                '/cilium/',
+                '/coredns/',
+                '/envoyproxy/',
+                '/gateway-helm/',
+                '/k8s-gateway/',
+                '/external-dns/',
+                '/cert-manager/',
+                '/cloudflared/',
+            ],
+            automerge: false,
+        },
+        {
+            description: 'Storage: CSI drivers and backups',
+            matchPackageNames: ['/openebs/', '/csi-driver/', '/volsync/', '/rook/', '/longhorn/'],
+            automerge: false,
+        },
+        {
+            description: 'Cluster core: Talos, Kubernetes and Flux',
+            matchPackageNames: [
+                '/siderolabs/',
+                '/talos/',
+                '/topf/',
+                '/kubectl/',
+                '/fluxcd/',
+                '/flux-operator/',
+                '/flux-instance/',
+                '/flux2/',
+            ],
+            automerge: false,
+        },
+        {
+            description: 'Auth and secrets',
+            matchPackageNames: ['/authelia/', '/external-secrets/', '/onepassword/', '/1password/'],
+            automerge: false,
+        },
+        {
+            // The 1Password Connect chart is just called "connect"
+            description: 'Auth and secrets: 1Password Connect chart',
+            matchRegistryUrls: ['https://1password.github.io/connect-helm-charts'],
+            automerge: false,
+        },
+        {
+            description: 'Database operators',
+            matchPackageNames: ['/cloudnative-pg/'],
+            automerge: false,
+        },
+        {
+            // In 0.x a minor release may break things, so only patches merge on
+            // their own. Charts come from Helm repos or as OCI images.
+            description: '0.x charts: minor updates stay manual',
+            matchDatasources: ['helm'],
+            matchCurrentVersion: '/^v?0\\./',
+            matchUpdateTypes: ['minor'],
+            automerge: false,
+        },
+        {
+            description: '0.x OCI charts: minor updates stay manual',
+            matchDatasources: ['docker'],
+            matchPackageNames: ['/\\/charts\\//', '/\\/helm-charts\\//', '/\\/helm\\//'],
+            matchCurrentVersion: '/^v?0\\./',
+            matchUpdateTypes: ['minor'],
+            automerge: false,
+        },
+    ],
+}

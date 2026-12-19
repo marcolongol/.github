@@ -10,6 +10,9 @@
             // and at least one required check, or the PR would merge untested.
             automergeType: 'pr',
             platformAutomerge: true,
+            // Wait 3 days after a release, so a broken or compromised one has a
+            // chance to be pulled before it merges unattended
+            minimumReleaseAge: '3 days',
         },
         {
             // Each repo pins the shared Renovate workflow to a commit. That

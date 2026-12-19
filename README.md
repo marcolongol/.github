@@ -8,6 +8,7 @@ Renovate presets and reusable GitHub Actions workflows that my repos share.
 | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
 | `default.json5`          | Base for every repo: dashboard, semantic commits, labels, pinned action digests, 3-day npm wait. No automerge. |
 | `automerge-minor.json5`  | Automerges `minor`, `patch`, `pin` and `digest` updates once checks pass, except the shared workflow pin.                                 |
+| `k8s-critical.json5`     | For repos applied to a live cluster, after `automerge-minor.json5`: network, storage, Talos, Kubernetes, Flux, auth, secrets and database operators never merge on their own, and 0.x charts merge on their own only for patches. |
 | `nix.json5`              | Enables the `nix` manager and a weekly `flake.lock` refresh. Bumps nixpkgs, Home Manager and nix-darwin to a new NixOS release together in one PR (the shared workflow allows `nix flake lock` when called with `nix: true`). |
 | `semantic-commits.json5` | Conventional commit messages and scopes (pulled in by `default.json5`).                                        |
 | `labels.json5`           | `renovatebot` label plus `type/*` and `renovate/*` labels (pulled in by `default.json5`).                      |
@@ -22,6 +23,8 @@ Add a Renovate config file (for example `.github/renovate.json5`) that extends t
     "github>marcolongol/.github:default.json5",
     // Only in repos where a merge to main is safe to happen unattended
     "github>marcolongol/.github:automerge-minor.json5",
+    // Only in repos applied to a live Kubernetes cluster
+    "github>marcolongol/.github:k8s-critical.json5",
     // Only in repos with a flake.nix
     "github>marcolongol/.github:nix.json5",
   ],
@@ -68,7 +71,7 @@ jobs:
 
 ## Branch ruleset
 
-`rulesets/main.json` is the ruleset for the default branch of every public repo: changes go through a PR merged by rebase, history stays linear, `main` can't be deleted or force-pushed, and the CI job named `Check` must pass. Admins and the Renovate GitHub App can bypass it.
+`rulesets/main.json` is the ruleset for the default branch of every public repo: changes go through a PR merged by rebase, history stays linear, `main` can't be deleted or force-pushed, and the CI job named `Check` must pass. Only admins can bypass it, so Renovate's automerge always waits for `Check`.
 
 Personal accounts have no account-wide rulesets, so `rulesets/apply.sh` writes the file to each repo, replacing the branch ruleset that is there:
 
