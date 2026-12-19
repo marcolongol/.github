@@ -11,7 +11,8 @@
     },
     // The nix manager finds a new NixOS release (nixos-26.05 -> nixos-26.11)
     // but can't rewrite it in flake.nix and fails with "update failure". It
-    // doesn't see the release branches of Home Manager and nix-darwin at all.
+    // doesn't see the release branches of Home Manager, nix-darwin and OmniNix
+    // at all.
     // These managers rewrite the branch names in every flake.nix instead.
     customManagers: [
         {
@@ -54,6 +55,20 @@
             datasourceTemplate: 'git-refs',
             versioningTemplate: 'regex:^nix-darwin-(?<major>\\d+)\\.(?<minor>\\d+)$',
         },
+        {
+            customType: 'regex',
+            description: 'OmniNix release branch in flake.nix',
+            managerFilePatterns: ['/(^|/)flake\\.nix$/'],
+            matchStrings: [
+                'github:marcolongol/omninix/(?<currentValue>release-\\d+\\.\\d+)',
+                'github:marcolongol/omninix\\?ref=(?<currentValue>release-\\d+\\.\\d+)',
+            ],
+            depNameTemplate: 'omninix-release',
+            packageNameTemplate: 'https://github.com/marcolongol/omninix',
+            datasourceTemplate: 'git-refs',
+            // OmniNix names its branches like Home Manager: release-YY.MM
+            versioningTemplate: 'nixpkgs',
+        },
     ],
     packageRules: [
         {
@@ -66,10 +81,10 @@
             enabled: false,
         },
         {
-            // A new NixOS release is a deliberate change. nixpkgs, Home Manager
-            // and nix-darwin break when they sit on different releases, so
-            // they move together in one PR that never merges on its own.
-            matchDepNames: ['nixos-release', 'home-manager-release', 'nix-darwin-release'],
+            // A new NixOS release is a deliberate change. nixpkgs, Home Manager,
+            // nix-darwin and OmniNix break when they sit on different releases,
+            // so they move together in one PR that never merges on its own.
+            matchDepNames: ['nixos-release', 'home-manager-release', 'nix-darwin-release', 'omninix-release'],
             groupName: 'NixOS release',
             automerge: false,
             // Re-lock each changed flake in the same PR. `nix flake lock` only
@@ -85,7 +100,7 @@
         },
         {
             // Flake templates ship without a flake.lock: don't create one
-            matchDepNames: ['nixos-release', 'home-manager-release', 'nix-darwin-release'],
+            matchDepNames: ['nixos-release', 'home-manager-release', 'nix-darwin-release', 'omninix-release'],
             matchFileNames: ['**/templates/**'],
             postUpgradeTasks: {
                 commands: [],

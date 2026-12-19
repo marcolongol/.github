@@ -9,7 +9,7 @@ Renovate presets and reusable GitHub Actions workflows that my repos share.
 | `default.json5`          | Base for every repo: dashboard, semantic commits, labels, pinned action digests, 3-day npm wait. No automerge. |
 | `automerge-minor.json5`  | Automerges `minor`, `patch`, `pin` and `digest` updates once checks pass, except the shared workflow pin.                                 |
 | `k8s-critical.json5`     | For repos applied to a live cluster, after `automerge-minor.json5`: network, storage, Talos, Kubernetes, Flux, auth, secrets and database operators never merge on their own, and 0.x charts merge on their own only for patches. |
-| `nix.json5`              | Enables the `nix` manager and a weekly `flake.lock` refresh. Bumps nixpkgs, Home Manager and nix-darwin to a new NixOS release together in one PR (the shared workflow allows `nix flake lock` when called with `nix: true`). |
+| `nix.json5`              | Enables the `nix` manager and a weekly `flake.lock` refresh. Bumps nixpkgs, Home Manager, nix-darwin and OmniNix to a new NixOS release together in one PR (the shared workflow allows `nix flake lock` when called with `nix: true`). |
 | `semantic-commits.json5` | Conventional commit messages and scopes (pulled in by `default.json5`).                                        |
 | `labels.json5`           | `renovatebot` label plus `type/*` and `renovate/*` labels (pulled in by `default.json5`).                      |
 
