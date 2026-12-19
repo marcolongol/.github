@@ -14,8 +14,8 @@
         // Wait 3 days before proposing a new npm release, so a compromised
         // release has a chance to be pulled first
         'security:minimumReleaseAgeNpm',
-        'github>marcolongol/renovate-config:semantic-commits.json5',
-        'github>marcolongol/renovate-config:labels.json5',
+        'github>marcolongol/.github:semantic-commits.json5',
+        'github>marcolongol/.github:labels.json5',
     ],
     // Nothing here merges on its own: repos opt in with automerge-minor.json5
     dependencyDashboard: {

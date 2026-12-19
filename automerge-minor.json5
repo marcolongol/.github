@@ -16,7 +16,7 @@
             // workflow gets the 1Password Connect secrets, so a new commit
             // is reviewed in each repo before it runs there
             matchManagers: ['github-actions'],
-            matchDepNames: ['marcolongol/renovate-config'],
+            matchDepNames: ['marcolongol/.github', 'marcolongol/renovate-config'],
             automerge: false,
         },
     ],
