@@ -71,7 +71,7 @@ jobs:
 
 ## Branch ruleset
 
-`rulesets/main.json` is the ruleset for the default branch of every public repo: changes go through a PR merged by rebase, history stays linear, `main` can't be deleted or force-pushed, and the CI job named `Check` must pass. Only admins can bypass it, so Renovate's automerge always waits for `Check`.
+`rulesets/main.json` is the ruleset for the default branch of every public repo: changes go through a PR merged by rebase, history stays linear, `main` can't be deleted or force-pushed, and the CI job named `Check` must pass. Admins and the bot GitHub App can bypass it: release workflows use the App to push the version commit and tags to `main`. Renovate uses the same App, but its automerge goes through PRs and waits for `Check`.
 
 `rulesets/release.json` protects `release-*` branches in the repos that keep one per release (`release_repos` in `rulesets/apply.sh`, today only omninix): they can't be deleted or force-pushed. Pushes that only move them forward still work, so a workflow can fast-forward them, and fixes can reach them by PR.
 
