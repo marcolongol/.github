@@ -4,6 +4,9 @@
     // Use after automerge-minor.json5 in a repo whose main is applied to a live
     // cluster (Flux, Argo). Matching is by name, so it covers the chart, the
     // images and the CLIs of each component. Majors are manual anyway.
+    // Infra rules add the risk/critical label so these PRs stand out; the
+    // repo needs that label in its label list. 0.x minor updates wait for
+    // review but are not critical, so they get no label.
     packageRules: [
         {
             description: 'Network: CNI, DNS, gateways, certificates and tunnels',
@@ -18,11 +21,13 @@
                 '/cloudflared/',
             ],
             automerge: false,
+            addLabels: ['risk/critical'],
         },
         {
             description: 'Storage: CSI drivers and backups',
             matchPackageNames: ['/openebs/', '/csi-driver/', '/volsync/', '/rook/', '/longhorn/'],
             automerge: false,
+            addLabels: ['risk/critical'],
         },
         {
             description: 'Cluster core: Talos, Kubernetes and Flux',
@@ -37,22 +42,26 @@
                 '/flux2/',
             ],
             automerge: false,
+            addLabels: ['risk/critical'],
         },
         {
             description: 'Auth and secrets',
             matchPackageNames: ['/authelia/', '/external-secrets/', '/onepassword/', '/1password/'],
             automerge: false,
+            addLabels: ['risk/critical'],
         },
         {
             // The 1Password Connect chart is just called "connect"
             description: 'Auth and secrets: 1Password Connect chart',
             matchRegistryUrls: ['https://1password.github.io/connect-helm-charts'],
             automerge: false,
+            addLabels: ['risk/critical'],
         },
         {
             description: 'Database operators',
             matchPackageNames: ['/cloudnative-pg/'],
             automerge: false,
+            addLabels: ['risk/critical'],
         },
         {
             // In 0.x a minor release may break things, so only patches merge on
