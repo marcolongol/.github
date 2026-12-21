@@ -51,9 +51,11 @@
             addLabels: ['risk/critical'],
         },
         {
-            // The 1Password Connect chart is just called "connect"
+            // The 1Password Connect chart is just called "connect". Renovate has
+            // no matchRegistryUrls option, so match the chart by name.
             description: 'Auth and secrets: 1Password Connect chart',
-            matchRegistryUrls: ['https://1password.github.io/connect-helm-charts'],
+            matchDatasources: ['helm'],
+            matchPackageNames: ['connect'],
             automerge: false,
             addLabels: ['risk/critical'],
         },
