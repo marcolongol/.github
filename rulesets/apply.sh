@@ -20,7 +20,7 @@ set -euo pipefail
 owner=marcolongol
 dir="$(dirname "$0")"
 repos=("$@")
-[ ${#repos[@]} -gt 0 ] || repos=(homelab-cluster nix-config omninix nixievim nx-extensions)
+[ ${#repos[@]} -gt 0 ] || repos=(homelab-cluster nix-config omninix nixievim nx-extensions marcolongol-bot)
 # Repos that keep a release-YY.MM branch per release
 release_repos=(omninix)
 
